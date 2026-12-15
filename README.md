@@ -29,7 +29,7 @@ There are also a few options: show or hide the caption, the "next photo" button,
 
 ## Download
 
-**[⬇︎ Download FotoMix.dmg](https://github.com/Fendrar/FotoMix/releases/latest/download/FotoMix.dmg)** · requires macOS 26 Tahoe or later
+**[Download FotoMix.dmg](https://github.com/Fendrar/FotoMix/releases/latest/download/FotoMix.dmg)** · requires macOS 26 Tahoe or later
 
 1. Open **FotoMix.dmg** and drag **FotoMix** onto the **Applications** folder.
 2. Open FotoMix from Applications. The first time, macOS says it can't verify the app. Click **Done**.
