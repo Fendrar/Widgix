@@ -24,6 +24,13 @@ settings:
     CODE_SIGN_IDENTITY: Apple Development
     ENABLE_HARDENED_RUNTIME: YES
     DEAD_CODE_STRIPPING: YES
+  configs:
+    Release:
+      # Strip debug symbols from the shipped binaries: they hold the paths of the
+      # machine the app was built on (user name and folders).
+      DEPLOYMENT_POSTPROCESSING: YES
+      STRIP_INSTALLED_PRODUCT: YES
+      STRIP_STYLE: all
 
 targets:
   Widgix:
