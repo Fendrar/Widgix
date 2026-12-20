@@ -1,4 +1,4 @@
-// Code signing and identifiers for FotoMix.
+// Code signing and identifiers for Widgix.
 //
 // You don't need to edit this file. Your own values go in Config/Local.xcconfig, which is
 // git-ignored (install.sh creates it on the first run, or copy Local.example.xcconfig).
@@ -11,6 +11,6 @@ DEVELOPMENT_TEAM =
 BUNDLE_ID_PREFIX = com.example
 
 // Folder shared by the app and the widget. On macOS it must start with the Team ID.
-APP_GROUP_ID = $(DEVELOPMENT_TEAM).$(BUNDLE_ID_PREFIX).FotoMix
+APP_GROUP_ID = $(DEVELOPMENT_TEAM).$(BUNDLE_ID_PREFIX).Widgix
 
 #include? "Local.xcconfig"

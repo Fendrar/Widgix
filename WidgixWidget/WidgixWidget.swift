@@ -2,20 +2,20 @@ import SwiftUI
 import WidgetKit
 
 @main
-struct FotoMixWidgetBundle: WidgetBundle {
+struct WidgixWidgetBundle: WidgetBundle {
     var body: some Widget {
-        FotoMixWidget()
+        WidgixWidget()
     }
 }
 
 /// El widget, en los cuatro tamaños del escritorio. Cada uno recorta las fotos a su forma.
-struct FotoMixWidget: Widget {
+struct WidgixWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "FotoMixWidget", provider: PhotoProvider()) { entry in
+        StaticConfiguration(kind: "WidgixWidget", provider: PhotoProvider()) { entry in
             PhotoWidgetView(entry: entry)
                 .containerBackground(.black, for: .widget)
         }
-        .configurationDisplayName("FotoMix")
+        .configurationDisplayName("Widgix")
         .description("Fotos al azar de tu biblioteca o de los álbumes que elijas.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge])
         .contentMarginsDisabled()

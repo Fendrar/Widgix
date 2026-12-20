@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Builds dist/FotoMix.dmg, ready to attach to a GitHub release.
+# Builds dist/Widgix.dmg, ready to attach to a GitHub release.
 #
 #   ./make-dmg.sh
 #
@@ -12,9 +12,9 @@ cd "${0:A:h}"
 
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 DERIVED_DATA=build.noindex/DerivedData
-BUILT_APP=$DERIVED_DATA/Build/Products/Release/FotoMix.app
+BUILT_APP=$DERIVED_DATA/Build/Products/Release/Widgix.app
 STAGING=build.noindex/dmg
-DMG=dist/FotoMix.dmg
+DMG=dist/Widgix.dmg
 
 if [[ ! -f Config/Local.xcconfig ]]; then
   echo "Run ./install.sh once first: it creates Config/Local.xcconfig with your Team ID."
@@ -24,19 +24,19 @@ fi
 echo "Building…"
 xcodegen generate --quiet
 # --timestamp keeps the signature valid after your certificate expires.
-xcodebuild -project FotoMix.xcodeproj -scheme FotoMix -configuration Release \
+xcodebuild -project Widgix.xcodeproj -scheme Widgix -configuration Release \
   -destination "generic/platform=macOS" -derivedDataPath $DERIVED_DATA -quiet \
   OTHER_CODE_SIGN_FLAGS="--timestamp" build
 codesign --verify --deep --strict $BUILT_APP
 
 echo "Creating the disk image…"
 rm -rf $STAGING && mkdir -p $STAGING dist
-ditto $BUILT_APP $STAGING/FotoMix.app
+ditto $BUILT_APP $STAGING/Widgix.app
 ln -s /Applications $STAGING/Applications   # so people can drag the app straight into it
 rm -f $DMG
-hdiutil create -volname FotoMix -srcfolder $STAGING -format UDZO -fs HFS+ -ov -quiet $DMG
+hdiutil create -volname Widgix -srcfolder $STAGING -format UDZO -fs HFS+ -ov -quiet $DMG
 
-# Leave no stray copies registered with macOS (they would show up as a second FotoMix).
+# Leave no stray copies registered with macOS (they would show up as a second Widgix).
 $LSREGISTER -u $BUILT_APP 2>/dev/null || true
 rm -rf $BUILT_APP $STAGING
 

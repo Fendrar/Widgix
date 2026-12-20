@@ -1,8 +1,8 @@
-# FotoMix
+# Widgix
 
 A desktop photo widget for macOS that shows photos from your **whole Photos library**, or from **any set of albums you choose**, instead of just one.
 
-Apple's own Photos widget only lets you pick a single album or "Featured Photos". If your photos are spread across twenty albums, tough luck. FotoMix fixes that.
+Apple's own Photos widget only lets you pick a single album or "Featured Photos". If your photos are spread across twenty albums, tough luck. Widgix fixes that.
 
 ## Features
 
@@ -17,11 +17,11 @@ Apple's own Photos widget only lets you pick a single album or "Featured Photos"
 
 ## Settings
 
-FotoMix is built around three settings:
+Widgix is built around three settings:
 
 | Setting | What it does | Options |
 | --- | --- | --- |
-| **Photos in memory** (*Fotos en memoria*) | How many randomly chosen photos FotoMix keeps ready for the widget. | 50, 100, 200, 400 or 800 |
+| **Photos in memory** (*Fotos en memoria*) | How many randomly chosen photos Widgix keeps ready for the widget. | 50, 100, 200, 400 or 800 |
 | **Change photo every** (*Cambiar de foto cada*) | How long each photo stays on the widget. | 5 minutes to 1 day |
 | **Refresh photos** (*Renovar las fotos*) | How often the photos in memory are swapped for a new random selection. | Every hour, 6 hours, 12 hours, day, 3 days, week, or never (only when you click *Mezclar fotos nuevas*) |
 
@@ -29,14 +29,16 @@ There are also a few options: show or hide the caption, the "next photo" button,
 
 ## Download
 
-**[Download FotoMix.dmg](https://github.com/Fendrar/FotoMix/releases/latest/download/FotoMix.dmg)** · requires macOS 26 Tahoe or later
+**[Download Widgix.dmg](https://github.com/Fendrar/Widgix/releases/latest/download/Widgix.dmg)** · requires macOS 26 Tahoe or later
 
-1. Open **FotoMix.dmg** and drag **FotoMix** onto the **Applications** folder.
-2. Open FotoMix from Applications. The first time, macOS says it can't verify the app. Click **Done**.
-3. Open **System Settings › Privacy & Security**, scroll down to the message about FotoMix and click **Open Anyway**. Confirm with your password or Touch ID.
-4. FotoMix opens. Allow it to access your photos, and from now on it opens normally.
+1. Open **Widgix.dmg** and drag **Widgix** onto the **Applications** folder.
+2. Open Widgix from Applications. The first time, macOS says it can't verify the app. Click **Done**.
+3. Open **System Settings › Privacy & Security**, scroll down to the message about Widgix and click **Open Anyway**. Confirm with your password or Touch ID.
+4. Widgix opens. Allow it to access your photos, and from now on it opens normally.
 
-Why the warning? Apple only skips it for apps from developers who pay for its yearly Developer Program, and FotoMix is a free project. The app is signed and its full source code is right here, so you can check exactly what it does or build it yourself.
+Why the warning? Apple only skips it for apps from developers who pay for its yearly Developer Program, and Widgix is a free project. The app is signed and its full source code is right here, so you can check exactly what it does or build it yourself.
+
+Widgix used to be called FotoMix. If you have FotoMix installed, delete it from Applications and remove its widgets from the desktop, then install Widgix and add its widgets. You'll need to allow access to your photos and pick your settings again.
 
 ## Building from source
 
@@ -56,21 +58,21 @@ Then:
    ```
 
 3. On the first run, the script finds your development certificate and creates `Config/Local.xcconfig` with your Team ID. If it can't find one, it tells you how to create it in Xcode. If you have certificates from more than one team, it lists them so you can pick one.
-4. FotoMix is installed in Applications and opens.
+4. Widgix is installed in Applications and opens.
 
-Prefer Xcode? Copy `Config/Local.example.xcconfig` to `Config/Local.xcconfig`, fill in your Team ID, run `xcodegen generate` and open `FotoMix.xcodeproj`.
+Prefer Xcode? Copy `Config/Local.example.xcconfig` to `Config/Local.xcconfig`, fill in your Team ID, run `xcodegen generate` and open `Widgix.xcodeproj`.
 
-To build the disk image for a release, run `./make-dmg.sh`; it writes `dist/FotoMix.dmg`.
+To build the disk image for a release, run `./make-dmg.sh`; it writes `dist/Widgix.dmg`.
 
 ## Adding the widget
 
-Right-click the desktop › **Edit Widgets…** › search for **FotoMix** › drag the size you like onto the desktop. You can add several, in different sizes. Then remove Apple's Photos widget if you want.
+Right-click the desktop › **Edit Widgets…** › search for **Widgix** › drag the size you like onto the desktop. You can add several, in different sizes. Then remove Apple's Photos widget if you want.
 
 ## Using it
 
 - At the top of the window, choose where photos come from: **Toda la biblioteca** (whole library) or **Álbumes que elija** (albums I choose).
 - The panel on the right shows a live preview for each widget size that matches the real widget exactly, plus all the settings.
-- When you close the window, FotoMix keeps running in the background so it can refresh the photos. Open it again from Applications or Spotlight to get the window back, or press ⌘Q with the window open to quit.
+- When you close the window, Widgix keeps running in the background so it can refresh the photos. Open it again from Applications or Spotlight to get the window back, or press ⌘Q with the window open to quit.
 - Shortcuts: ⌘N shows the next photo, ⌘R picks new photos.
 
 The interface is in Spanish for now. Translations are welcome.
@@ -84,10 +86,10 @@ A macOS widget can't read the Photos library, can't play video and has very litt
 3. Which photo is showing is worked out from the current time, without storing anything. That's why the widget and the preview in the app always agree.
 
 ```
-FotoMix/          The app
+Widgix/           The app
   Library/        Photos library access: albums, picking and exporting photos, Vision analysis
   Views/          The window (SwiftUI)
-FotoMixWidget/    The widget (WidgetKit)
+WidgixWidget/     The widget (WidgetKit)
 Shared/           Code used by both: models, shared folder, cropping, photo schedule
 Config/           Code signing and identifiers
 project.yml       XcodeGen project
@@ -97,22 +99,22 @@ make-dmg.sh       Builds the disk image for a release
 
 ## Privacy
 
-- FotoMix has no servers and never sends your photos anywhere. If a photo only lives in iCloud, the Photos framework downloads it so FotoMix can use it.
-- The resized copies live in `~/Library/Group Containers/<Team ID>.<prefix>.FotoMix/` and are deleted as soon as they leave the selection.
+- Widgix has no servers and never sends your photos anywhere. If a photo only lives in iCloud, the Photos framework downloads it so Widgix can use it.
+- The resized copies live in `~/Library/Group Containers/<Team ID>.<prefix>.Widgix/` and are deleted as soon as they leave the selection.
 - It only asks for two permissions: reading your Photos library, and opening a photo in the Photos app when you click the widget.
 
 ## Limitations
 
 - No videos or moving Live Photos: macOS widgets can't play them.
 - macOS decides when widgets refresh, so a photo change can occasionally arrive a little late.
-- Photos are only refreshed while FotoMix is running (it can be in the background). Turn on *open at login* to keep it running.
+- Photos are only refreshed while Widgix is running (it can be in the background). Turn on *open at login* to keep it running.
 
 ## Uninstalling
 
 1. Remove the widget from the desktop.
-2. Turn off *Abrir al iniciar sesión* (open at login) in FotoMix's settings.
-3. Quit FotoMix (⌘Q with the window open) and delete it from Applications.
-4. To also delete the photo copies, remove `~/Library/Group Containers/<Team ID>.<prefix>.FotoMix/`.
+2. Turn off *Abrir al iniciar sesión* (open at login) in Widgix's settings.
+3. Quit Widgix (⌘Q with the window open) and delete it from Applications.
+4. To also delete the photo copies, remove `~/Library/Group Containers/<Team ID>.<prefix>.Widgix/`.
 
 ## Contributing
 
@@ -122,10 +124,10 @@ Issues and pull requests are welcome. If you change anything in the widget, test
 
 Copyright © 2026 Fernando Novillo Aguirre
 
-FotoMix is free software: you can redistribute it and/or modify it under the terms of the
+Widgix is free software: you can redistribute it and/or modify it under the terms of the
 [GNU General Public License](LICENSE) as published by the Free Software Foundation, either
 version 3 of the License, or (at your option) any later version.
 
-In short: you can use, study, change and share FotoMix freely, but if you distribute it or
+In short: you can use, study, change and share Widgix freely, but if you distribute it or
 a modified version, it must stay under the same license with its source code available, and
 the original copyright notice must be kept.

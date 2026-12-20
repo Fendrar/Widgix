@@ -65,7 +65,7 @@ final class AppModel: ObservableObject {
         WidgetCenter.shared.reloadAllTimelines()
         measureStorage()
         refreshIfStale()
-        // Mientras siga abierta (aunque sea sin ventana), FotoMix mira cada 10 minutos si toca renovar.
+        // Mientras siga abierta (aunque sea sin ventana), Widgix mira cada 10 minutos si toca renovar.
         refreshTimer = Timer.scheduledTimer(withTimeInterval: 10 * 60, repeats: true) { _ in
             Task { @MainActor in AppModel.shared.refreshIfStale() }
         }

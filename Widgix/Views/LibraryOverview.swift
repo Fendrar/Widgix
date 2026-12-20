@@ -13,7 +13,7 @@ struct LibraryOverview: View {
                 VStack(spacing: 8) {
                     Text("Todas tus fotos")
                         .font(.largeTitle.weight(.bold))
-                    Text("FotoMix usa las \(model.libraryCount.formatted()) fotos de tu biblioteca, estén o no en algún álbum. Guarda \(model.config.poolSize) elegidas al azar para el widget y \(renewal).")
+                    Text("Widgix usa las \(model.libraryCount.formatted()) fotos de tu biblioteca, estén o no en algún álbum. Guarda \(model.config.poolSize) elegidas al azar para el widget y \(renewal).")
                         .font(.title3)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)

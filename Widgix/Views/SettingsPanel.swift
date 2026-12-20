@@ -27,7 +27,7 @@ struct SettingsPanel: View {
                         Text("\($0)").tag($0)
                     }
                 }
-                .help("Cuántas fotos elegidas al azar tiene FotoMix listas para el widget")
+                .help("Cuántas fotos elegidas al azar tiene Widgix listas para el widget")
 
                 Picker("Cambiar de foto cada", selection: $model.config.intervalMinutes) {
                     ForEach(WidgetConfig.intervalChoices, id: \.minutes) { Text($0.label).tag($0.minutes) }
@@ -36,7 +36,7 @@ struct SettingsPanel: View {
                 Picker("Renovar las fotos", selection: $model.config.refreshHours) {
                     ForEach(WidgetConfig.refreshChoices, id: \.hours) { Text($0.label).tag($0.hours) }
                 }
-                .help("Cada cuánto FotoMix cambia las fotos en memoria por otras elegidas al azar")
+                .help("Cada cuánto Widgix cambia las fotos en memoria por otras elegidas al azar")
             } header: {
                 Text("Parámetros")
             } footer: {
@@ -62,13 +62,13 @@ struct SettingsPanel: View {
             } header: {
                 Text("General")
             } footer: {
-                Text("Al cerrar la ventana, FotoMix sigue en segundo plano (sin icono) para renovar las fotos. Para volver aquí, abre FotoMix otra vez; para cerrarlo del todo, pulsa ⌘Q.")
+                Text("Al cerrar la ventana, Widgix sigue en segundo plano (sin icono) para renovar las fotos. Para volver aquí, abre Widgix otra vez; para cerrarlo del todo, pulsa ⌘Q.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             Section("Cómo añadir el widget") {
-                Text("Clic derecho en el escritorio › **Editar widgets…** › busca **FotoMix** y arrastra el tamaño que quieras. Puedes poner varios.")
+                Text("Clic derecho en el escritorio › **Editar widgets…** › busca **Widgix** y arrastra el tamaño que quieras. Puedes poner varios.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }

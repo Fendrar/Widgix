@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Se muestra hasta que FotoMix tiene permiso para ver la biblioteca de Fotos.
+/// Se muestra hasta que Widgix tiene permiso para ver la biblioteca de Fotos.
 struct AccessView: View {
     @EnvironmentObject private var model: AppModel
 
@@ -12,7 +12,7 @@ struct AccessView: View {
                 .frame(width: 96, height: 96)
                 .glassEffect(.regular, in: .circle)
 
-            Text("FotoMix necesita ver tus fotos")
+            Text("Widgix necesita ver tus fotos")
                 .font(.title2.weight(.semibold))
             Text("Así puede elegirlas al azar para el widget.\nLas fotos no salen de tu Mac.")
                 .multilineTextAlignment(.center)

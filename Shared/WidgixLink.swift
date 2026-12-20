@@ -1,15 +1,15 @@
 import Foundation
 
-/// Enlaces `fotomix://` con los que el widget le pide cosas a la app.
+/// Enlaces `widgix://` con los que el widget le pide cosas a la app.
 ///
-/// - `fotomix://photo?id=…` abre esa foto en la app Fotos.
-/// - `fotomix://open` abre la ventana de FotoMix.
-enum FotoMixLink {
-    static let open = URL(string: "fotomix://open")!
+/// - `widgix://photo?id=…` abre esa foto en la app Fotos.
+/// - `widgix://open` abre la ventana de Widgix.
+enum WidgixLink {
+    static let open = URL(string: "widgix://open")!
 
     static func photo(_ id: String) -> URL? {
         var components = URLComponents()
-        components.scheme = "fotomix"
+        components.scheme = "widgix"
         components.host = "photo"
         components.queryItems = [URLQueryItem(name: "id", value: id)]
         return components.url

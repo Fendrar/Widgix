@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Builds FotoMix and installs it in /Applications.
+# Builds Widgix and installs it in /Applications.
 #
 #   ./install.sh
 #
@@ -9,9 +9,9 @@ set -euo pipefail
 cd "${0:A:h}"
 
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
-# Spotlight skips .noindex folders, so the build copy doesn't show up as a second FotoMix.
+# Spotlight skips .noindex folders, so the build copy doesn't show up as a second Widgix.
 DERIVED_DATA=build.noindex/DerivedData
-BUILT_APP=$DERIVED_DATA/Build/Products/Release/FotoMix.app
+BUILT_APP=$DERIVED_DATA/Build/Products/Release/Widgix.app
 
 if ! command -v xcodegen >/dev/null; then
   echo "XcodeGen is missing. Install it with:  brew install xcodegen"
@@ -46,19 +46,19 @@ fi
 
 echo "Building…"
 xcodegen generate --quiet
-xcodebuild -project FotoMix.xcodeproj -scheme FotoMix -configuration Release \
+xcodebuild -project Widgix.xcodeproj -scheme Widgix -configuration Release \
   -destination "generic/platform=macOS" -derivedDataPath $DERIVED_DATA -quiet build
 
 echo "Installing in /Applications…"
-pkill -x FotoMix || true
-rm -rf /Applications/FotoMix.app
-ditto $BUILT_APP /Applications/FotoMix.app
+pkill -x Widgix || true
+rm -rf /Applications/Widgix.app
+ditto $BUILT_APP /Applications/Widgix.app
 
 # Make sure macOS only knows about the copy in /Applications (otherwise Spotlight and the widget gallery show two).
 $LSREGISTER -u $BUILT_APP 2>/dev/null || true
 rm -rf $BUILT_APP
-$LSREGISTER -f /Applications/FotoMix.app
+$LSREGISTER -f /Applications/Widgix.app
 
 sleep 1   # right after quitting the app, `open` sometimes fails
-open /Applications/FotoMix.app
-echo "Done. Add the widget: right-click the desktop › Edit Widgets… › FotoMix."
+open /Applications/Widgix.app
+echo "Done. Add the widget: right-click the desktop › Edit Widgets… › Widgix."

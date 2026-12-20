@@ -20,7 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         model.start()
 
-        // Al iniciar sesión, FotoMix arranca en segundo plano sin abrir la ventana
+        // Al iniciar sesión, Widgix arranca en segundo plano sin abrir la ventana
         // (salvo que todavía falte darle permiso o elegir álbumes).
         if launchedAtLogin && !model.needsSetup {
             DispatchQueue.main.async {
@@ -32,7 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Abrir FotoMix otra vez (desde Aplicaciones, Spotlight…) vuelve a mostrar la ventana.
+    /// Abrir Widgix otra vez (desde Aplicaciones, Spotlight…) vuelve a mostrar la ventana.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if !flag, let open = WindowOpener.shared.open {
             open()
@@ -50,11 +50,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             forEventClass: AEEventClass(kInternetEventClass), andEventID: AEEventID(kAEGetURL))
     }
 
-    /// Clic en el widget: abre la foto en Fotos o, si el widget estaba vacío, la ventana de FotoMix.
+    /// Clic en el widget: abre la foto en Fotos o, si el widget estaba vacío, la ventana de Widgix.
     @objc private func handleURL(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
         guard let string = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue,
               let url = URL(string: string) else { return }
-        if let id = FotoMixLink.photoID(in: url) {
+        if let id = WidgixLink.photoID(in: url) {
             model.showInPhotos(id: id)
         } else {
             WindowOpener.shared.open?()

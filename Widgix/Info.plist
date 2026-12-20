@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>es</string>
 	<key>CFBundleDisplayName</key>
-	<string>FotoMix</string>
+	<string>Widgix</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -31,7 +31,7 @@
 			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>fotomix</string>
+				<string>widgix</string>
 			</array>
 		</dict>
 	</array>
@@ -42,10 +42,10 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Al hacer clic en una foto del widget, FotoMix la abre en la app Fotos.</string>
+	<string>Al hacer clic en una foto del widget, Widgix la abre en la app Fotos.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2026 Fernando Novillo Aguirre. Licencia GPL-3.0.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>FotoMix elige fotos de tu biblioteca para mostrarlas en el widget. Las fotos no salen de tu Mac.</string>
+	<string>Widgix elige fotos de tu biblioteca para mostrarlas en el widget. Las fotos no salen de tu Mac.</string>
 </dict>
 </plist>

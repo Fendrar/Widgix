@@ -11,7 +11,7 @@ enum AppGroup {
 
     static var containerURL: URL {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: id)
-            ?? FileManager.default.temporaryDirectory.appendingPathComponent("FotoMix", isDirectory: true)
+            ?? FileManager.default.temporaryDirectory.appendingPathComponent("Widgix", isDirectory: true)
     }
 
     static var photosDir: URL { containerURL.appendingPathComponent("Photos", isDirectory: true) }

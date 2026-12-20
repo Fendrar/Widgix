@@ -42,7 +42,7 @@ struct ContentView: View {
         .onAppear {
             WindowOpener.shared.open = { openWindow(id: "main") }
             model.syncWithWidget()
-            // Con la ventana abierta, FotoMix sale en el Dock y tiene menú…
+            // Con la ventana abierta, Widgix sale en el Dock y tiene menú…
             NSApp.setActivationPolicy(.regular)
             NSApp.activate()
         }

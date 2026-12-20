@@ -1,11 +1,11 @@
 import SwiftUI
 
 @main
-struct FotoMixApp: App {
+struct WidgixApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        Window("FotoMix", id: "main") {
+        Window("Widgix", id: "main") {
             ContentView()
                 .environmentObject(AppModel.shared)
                 .frame(minWidth: 1000, minHeight: 600)

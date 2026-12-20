@@ -33,7 +33,7 @@ struct PhotoWidgetView: View {
             .overlay(alignment: .topTrailing) {
                 if entry.showNextButton { nextButton }
             }
-            .widgetURL(FotoMixLink.photo(item.id))
+            .widgetURL(WidgixLink.photo(item.id))
     }
 
     private var nextButton: some View {
@@ -48,7 +48,7 @@ struct PhotoWidgetView: View {
         .padding(compact ? 8 : 10)
     }
 
-    /// Lo que se ve hasta que FotoMix prepara las primeras fotos.
+    /// Lo que se ve hasta que Widgix prepara las primeras fotos.
     private var emptyState: some View {
         ZStack {
             LinearGradient(colors: [Color(red: 1, green: 0.55, blue: 0.35), Color(red: 0.9, green: 0.25, blue: 0.5)],
@@ -57,12 +57,12 @@ struct PhotoWidgetView: View {
                 Image(systemName: "photo.stack")
                     .font(.system(size: compact ? 28 : 38, weight: .light))
                 if !entry.isPlaceholder {
-                    Text(compact ? "Abre FotoMix" : "Abre FotoMix para empezar")
+                    Text(compact ? "Abre Widgix" : "Abre Widgix para empezar")
                         .font(.system(size: compact ? 12 : 14, weight: .semibold))
                 }
             }
             .foregroundStyle(.white)
         }
-        .widgetURL(FotoMixLink.open)
+        .widgetURL(WidgixLink.open)
     }
 }
