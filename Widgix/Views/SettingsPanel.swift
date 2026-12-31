@@ -9,14 +9,14 @@ struct SettingsPanel: View {
         Form {
             Section {
                 Picker("Tamaño del widget", selection: $previewSize) {
-                    ForEach(WidgetSize.allCases) { Text($0.label).tag($0) }
+                    ForEach(WidgetSize.available) { Text($0.label).tag($0) }
                 }
                 WidgetPreview(widget: previewSize)
                     .frame(maxWidth: .infinity)
             } header: {
                 Text("Vista previa")
             } footer: {
-                Text("Así se ve en tu widget. Cada foto se recorta a la forma del widget buscando caras, personas, mascotas y lo que más destaca. En los anchos salen sobre todo fotos horizontales.")
+                Text("Así se ve en tu widget. Cada foto se recorta a la forma del widget buscando caras, personas, mascotas y lo que más destaca. En los anchos salen sobre todo fotos horizontales; en los altos, verticales.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

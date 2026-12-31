@@ -3,7 +3,7 @@
 #
 #   ./install.sh
 #
-# Requires Xcode 26 or later and XcodeGen:  brew install xcodegen
+# Requires Xcode 27.3 or later and XcodeGen:  brew install xcodegen
 
 set -euo pipefail
 cd "${0:A:h}"

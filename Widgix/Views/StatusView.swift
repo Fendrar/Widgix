@@ -12,8 +12,9 @@ struct StatusView: View {
                 Text(model.statusLine)
                     .foregroundStyle(.secondary)
             } else {
-                Label(model.statusLine, systemImage: model.photoCount > 0 ? "checkmark.circle.fill" : "circle.dashed")
-                    .foregroundStyle(model.photoCount > 0 ? .green : .secondary)
+                let isWorking = model.photoCount > 0 && model.config.isReady
+                Label(model.statusLine, systemImage: isWorking ? "checkmark.circle.fill" : "circle.dashed")
+                    .foregroundStyle(isWorking ? .green : .secondary)
             }
             if let error = model.lastError {
                 Label(error, systemImage: "exclamationmark.triangle.fill")

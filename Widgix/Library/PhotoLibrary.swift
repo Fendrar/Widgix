@@ -81,6 +81,28 @@ enum PhotoLibrary {
         return names.isEmpty ? fallback : names.joined(separator: " · ")
     }
 
+    /// Diferencia con UTC, en segundos, del lugar donde se hizo la foto, o `nil` si no se sabe.
+    static func captureOffset(of asset: PHAsset) -> Int? {
+        guard #available(macOS 27.3, *), let date = asset.creationDate else { return nil }
+        return asset.extendedMetadata.timeZone?.secondsFromGMT(for: date)
+    }
+
+    /// De esas fotos, las que ya no están en la biblioteca o están ocultas.
+    static func goneIDs(among ids: [String]) -> Set<String> {
+        guard isAvailable else { return [] }   // sin biblioteca no se puede saber
+        let options = PHFetchOptions()
+        options.includeAssetSourceTypes = [.typeUserLibrary, .typeCloudShared, .typeiTunesSynced]
+        var gone = Set(ids)
+        // Al buscar por identificador, Fotos también devuelve las ocultas.
+        PHAsset.fetchAssets(withLocalIdentifiers: ids, options: options).enumerateObjects { asset, _, _ in
+            if !asset.isHidden { gone.remove(asset.localIdentifier) }
+        }
+        return gone
+    }
+
+    /// La biblioteca puede no estar disponible: por ejemplo, si está en un disco externo desconectado.
+    static var isAvailable: Bool { PHPhotoLibrary.shared().unavailabilityReason == nil }
+
     static func fetchAlbums() -> [AlbumInfo] {
         var albums: [AlbumInfo] = []
 
@@ -118,4 +140,17 @@ enum PhotoLibrary {
             return $0.title.localizedStandardCompare($1.title) == .orderedAscending
         }
     }
+}
+
+/// Avisa cada vez que cambia algo en la biblioteca de Fotos.
+final class LibraryObserver: NSObject, PHPhotoLibraryChangeObserver {
+    private let onChange: @Sendable () -> Void
+
+    init(onChange: @escaping @Sendable () -> Void) {
+        self.onChange = onChange
+        super.init()
+        PHPhotoLibrary.shared().register(self)
+    }
+
+    func photoLibraryDidChange(_ change: PHChange) { onChange() }
 }

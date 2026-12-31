@@ -8,7 +8,7 @@ struct WidgixWidgetBundle: WidgetBundle {
     }
 }
 
-/// El widget, en los cuatro tamaños del escritorio. Cada uno recorta las fotos a su forma.
+/// El widget, en todos los tamaños del escritorio. Cada uno recorta las fotos a su forma.
 struct WidgixWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "WidgixWidget", provider: PhotoProvider()) { entry in
@@ -17,13 +17,23 @@ struct WidgixWidget: Widget {
         }
         .configurationDisplayName("Widgix")
         .description("Fotos al azar de tu biblioteca o de los álbumes que elijas.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge])
+        .supportedFamilies(families)
         .contentMarginsDisabled()
+    }
+
+    private var families: [WidgetFamily] {
+        let families: [WidgetFamily] = [.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge]
+        if #available(macOS 27, *) { return families + [.systemExtraLargePortrait] }
+        return families
     }
 }
 
 extension WidgetSize {
     init(_ family: WidgetFamily) {
+        if #available(macOS 27, *), family == .systemExtraLargePortrait {
+            self = .extraLargePortrait
+            return
+        }
         switch family {
         case .systemSmall: self = .small
         case .systemMedium: self = .medium

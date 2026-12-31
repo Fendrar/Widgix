@@ -7,9 +7,10 @@ Apple's own Photos widget only lets you pick a single album or "Featured Photos"
 ## Features
 
 - Random photos from your entire library, or only from the albums you tick (as many as you like).
-- All four desktop widget sizes: small, medium, large and extra large. Add as many as you like.
-- Smart cropping: each photo is framed to the shape of its widget around faces, people, pets or whatever stands out most, so nobody gets their head cut off. Wide widgets favour landscape photos.
-- A caption with the album the photo belongs to and the date it was taken. Photos that aren't in any album just show the date.
+- Every desktop widget size: small, medium, large and extra large, plus the tall extra large one on macOS 27. Add as many as you like.
+- Smart cropping: each photo is framed to the shape of its widget around faces, people, pets or whatever stands out most, so nobody gets their head cut off. Wide widgets favour landscape photos and tall ones favour portrait photos.
+- A caption with the album the photo belongs to and the date it was taken. Photos that aren't in any album just show the date. On macOS 27.3 or later it's the date in the place where the photo was taken, not where your Mac is.
+- Photos you delete or hide in the Photos app leave the widget within seconds while Widgix is running.
 - Click a photo to open it in the Photos app.
 - An optional "next photo" button on the widget.
 - Runs quietly in the background, with no menu bar or Dock icon.
@@ -44,7 +45,7 @@ Widgix used to be called FotoMix. If you have FotoMix installed, delete it from 
 
 You'll need:
 
-- macOS 26 Tahoe or later and Xcode 26 or later.
+- Xcode 27.3 or later (the app itself runs on macOS 26 or later).
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`
 - An Apple ID signed in to Xcode. A free account is fine.
 
@@ -81,7 +82,7 @@ The interface is in Spanish for now. Translations are welcome.
 
 A macOS widget can't read the Photos library, can't play video and has very little memory. So the app does the heavy lifting:
 
-1. The app picks photos at random, exports a 1600 px JPEG copy of each one to a folder it shares with the widget (an *App Group*) and analyzes it with Vision to find faces and the main subject. It repeats this as often as **Refresh photos** says, reusing copies of photos it already had.
+1. The app picks photos at random, exports a 1600 px JPEG copy of each one to a folder it shares with the widget (an *App Group*) and analyzes it with Vision to find faces and the main subject. It repeats this as often as **Refresh photos** says, reusing copies of photos it already had. If you're offline and some photos only live in iCloud, it keeps earlier ones instead.
 2. Each widget reads those copies, crops them with `SmartCrop` to its own exact size and prepares about two hours of photos at a time. macOS silently drops widget timelines that are too large, so each batch holds at most 6 pre-compressed photos.
 3. Which photo is showing is worked out from the current time, without storing anything. That's why the widget and the preview in the app always agree.
 

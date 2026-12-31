@@ -47,12 +47,15 @@ struct WidgetConfig: Codable, Equatable {
 
     /// Cambios que obligan a elegir fotos nuevas. Los demás solo recargan el widget.
     func needsNewPool(comparedTo old: WidgetConfig) -> Bool {
-        if source != old.source || poolSize != old.poolSize || excludeScreenshots != old.excludeScreenshots {
-            return true
-        }
+        !drawsFromSamePhotos(as: old) || poolSize != old.poolSize
+            || (source == .albums && balanceAlbums != old.balanceAlbums)
+    }
+
+    /// Las fotos se eligen entre las mismas, aunque cambie cuántas o cómo se reparten.
+    func drawsFromSamePhotos(as old: WidgetConfig) -> Bool {
+        guard source == old.source, excludeScreenshots == old.excludeScreenshots else { return false }
         // La selección de álbumes solo cuenta en el modo «Álbumes que elija».
-        return source == .albums
-            && (Set(selectedAlbumIDs) != Set(old.selectedAlbumIDs) || balanceAlbums != old.balanceAlbums)
+        return source == .library || Set(selectedAlbumIDs) == Set(old.selectedAlbumIDs)
     }
 }
 
@@ -65,7 +68,7 @@ struct WidgetState: Codable {
 struct Manifest: Codable {
     var items: [PhotoItem]
     var generatedAt: Date
-    var source: PhotoSource?   // con qué modo se eligieron
+    var config: WidgetConfig?   // con qué ajustes se eligieron; las versiones antiguas no lo guardaban
 }
 
 /// Una foto ya exportada a la carpeta compartida, con lo necesario para encuadrarla.
@@ -73,6 +76,7 @@ struct PhotoItem: Codable, Hashable, Identifiable {
     var id: String          // localIdentifier del PHAsset
     var file: String        // nombre del JPEG dentro de Photos/
     var date: Date?
+    var utcOffset: Int?     // diferencia con UTC, en segundos, del lugar donde se hizo (macOS 27.3)
     var album: String       // tus álbumes donde está la foto, o "" si no está en ninguno
     var width: Int
     var height: Int
@@ -85,8 +89,14 @@ struct PhotoItem: Codable, Hashable, Identifiable {
 
     /// Pie de foto: el álbum y debajo la fecha. Si no está en ningún álbum, solo la fecha.
     var caption: (title: String, subtitle: String?) {
-        let day = date?.formatted(.dateTime.day().month(.wide).year())
-        return album.isEmpty ? (day ?? "", nil) : (album, day)
+        album.isEmpty ? (day ?? "", nil) : (album, day)
+    }
+
+    /// El día que era donde se hizo la foto o, si no se sabe el lugar, el día que era aquí.
+    private var day: String? {
+        var style = Date.FormatStyle.dateTime.day().month(.wide).year()
+        if let utcOffset, let timeZone = TimeZone(secondsFromGMT: utcOffset) { style.timeZone = timeZone }
+        return date?.formatted(style)
     }
 }
 

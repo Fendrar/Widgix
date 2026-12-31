@@ -44,15 +44,19 @@ final class AppModel: ObservableObject {
         }
     }
 
+    private var poolConfig: WidgetConfig?   // con qué ajustes se eligieron las fotos en memoria
     private var buildTask: Task<Void, Never>?
     private var debounceTask: Task<Void, Never>?
+    private var cleanupTask: Task<Void, Never>?
     private var refreshTimer: Timer?
+    private var libraryObserver: LibraryObserver?
 
     private init() {
         config = SharedStore.config
         if let manifest = SharedStore.manifest {
             items = manifest.items
             lastRefresh = manifest.generatedAt
+            poolConfig = manifest.config
         }
     }
 
@@ -61,13 +65,22 @@ final class AppModel: ObservableObject {
     var needsSetup: Bool { !hasAccess || !config.isReady }
 
     func start() {
-        if hasAccess { loadAlbums() }
         WidgetCenter.shared.reloadAllTimelines()
+        PoolBuilder.removeUnusedFiles(keeping: Set(items.map(\.file)))   // de una selección a medias
         measureStorage()
-        refreshIfStale()
+        if hasAccess { startUsingLibrary() }
         // Mientras siga abierta (aunque sea sin ventana), Widgix mira cada 10 minutos si toca renovar.
         refreshTimer = Timer.scheduledTimer(withTimeInterval: 10 * 60, repeats: true) { _ in
             Task { @MainActor in AppModel.shared.refreshIfStale() }
+        }
+    }
+
+    private func startUsingLibrary() {
+        loadAlbums()
+        refreshIfStale()
+        removeGonePhotos()   // pudieron borrarse u ocultarse con la app cerrada
+        libraryObserver = LibraryObserver {
+            Task { @MainActor in AppModel.shared.libraryDidChange() }
         }
     }
 
@@ -77,12 +90,16 @@ final class AppModel: ObservableObject {
         return lastRefresh.addingTimeInterval(every)
     }
 
-    /// Elige fotos nuevas si ya toca, si no hay ninguna o si se eligieron con el otro modo.
+    /// Elige fotos nuevas si ya toca o si las que hay no se eligieron con los ajustes de ahora.
     func refreshIfStale() {
         guard hasAccess, config.isReady, !isBuilding else { return }
         let isDue = nextRefresh.map { $0 <= .now } ?? false
-        let otherSource = SharedStore.manifest?.source != config.source
-        if isDue || items.isEmpty || otherSource { rebuild() }
+        if isDue || !poolMatchesConfig { rebuild() }
+    }
+
+    private var poolMatchesConfig: Bool {
+        guard !items.isEmpty, let poolConfig else { return false }
+        return !config.needsNewPool(comparedTo: poolConfig)
     }
 
     /// Lo que ocupan en disco las fotos en memoria.
@@ -103,10 +120,7 @@ final class AppModel: ObservableObject {
         PHPhotoLibrary.requestAuthorization(for: .readWrite) { status in
             Task { @MainActor in
                 self.authStatus = status
-                if self.hasAccess {
-                    self.loadAlbums()
-                    self.refreshIfStale()
-                }
+                if self.hasAccess { self.startUsingLibrary() }
             }
         }
     }
@@ -122,12 +136,14 @@ final class AppModel: ObservableObject {
         Task.detached(priority: .userInitiated) {
             let albums = PhotoLibrary.fetchAlbums()
             let library = PhotoLibrary.librarySummary()
+            let isAvailable = PhotoLibrary.isAvailable
             await MainActor.run {
                 self.albums = albums
                 self.libraryCount = library.count
                 self.recentAssetIDs = library.recent
                 self.loadingAlbums = false
-                // Olvida los álbumes elegidos que ya no existen.
+                // Olvida los álbumes elegidos que ya no existen (si la biblioteca responde).
+                guard isAvailable else { return }
                 let existing = Set(albums.map(\.id))
                 let kept = self.config.selectedAlbumIDs.filter(existing.contains)
                 if kept.count != self.config.selectedAlbumIDs.count { self.config.selectedAlbumIDs = kept }
@@ -161,52 +177,88 @@ final class AppModel: ObservableObject {
         debounceTask = Task {
             try? await Task.sleep(for: .seconds(1.5))
             guard !Task.isCancelled else { return }
-            rebuild()
+            // Si se volvió a como estaba, las fotos que hay siguen valiendo.
+            if isBuilding || !poolMatchesConfig { rebuild() }
         }
     }
 
     /// Elige otras fotos al azar y actualiza el widget.
     func rebuild() {
         guard hasAccess else { return }
+        // Sin álbumes marcados no hay de dónde elegir: el widget sigue con las fotos que tenía.
+        guard config.isReady else { return stopBuilding() }
+
         buildTask?.cancel()
         let config = config
-
-        guard config.isReady else {
-            SharedStore.manifest = Manifest(items: [], generatedAt: .now, source: config.source)
-            items = []
-            WidgetCenter.shared.reloadAllTimelines()
-            return
-        }
-
         isBuilding = true
         lastError = nil
         progress = 0
+        progressText = ""
         buildTask = Task {
             do {
                 let manifest = try await PoolBuilder.build(config: config) { value, text in
+                    guard !Task.isCancelled else { return }
                     self.progress = value
                     self.progressText = text
                 }
                 try Task.checkCancellation()
-                SharedStore.manifest = manifest
                 SharedStore.state = WidgetState()
                 offset = 0
-                items = manifest.items
-                lastRefresh = manifest.generatedAt
+                isBuilding = false
+                setPool(manifest)
                 if manifest.items.isEmpty {
                     lastError = config.source == .library
                         ? "No se encontraron fotos en tu biblioteca."
                         : "No se encontraron fotos en esos álbumes."
                 }
-                WidgetCenter.shared.reloadAllTimelines()
-                isBuilding = false
-                measureStorage()
-            } catch is CancellationError {
-                // Ya hay otra selección en marcha; ella se encarga.
             } catch {
-                lastError = error.localizedDescription
+                // Cancelada: ya hay otra selección en marcha o dejó de hacer falta.
+                guard !Task.isCancelled else { return }
                 isBuilding = false
+                lastError = error.localizedDescription
             }
+            removeGonePhotos()   // por si se ocultó alguna mientras se preparaban
+        }
+    }
+
+    private func stopBuilding() {
+        buildTask?.cancel()
+        isBuilding = false
+        lastError = nil
+    }
+
+    /// Pone estas fotos en rotación y borra las copias que ya no hacen falta.
+    private func setPool(_ manifest: Manifest) {
+        SharedStore.manifest = manifest
+        items = manifest.items
+        lastRefresh = manifest.generatedAt
+        poolConfig = manifest.config
+        // Mientras se preparan fotos nuevas, sus copias todavía no están en ninguna lista.
+        if !isBuilding { PoolBuilder.removeUnusedFiles(keeping: Set(manifest.items.map(\.file))) }
+        WidgetCenter.shared.reloadAllTimelines()
+        measureStorage()
+    }
+
+    /// Fotos avisa de cada cambio, a veces muchos seguidos: se mira como mucho cada dos segundos.
+    private func libraryDidChange() {
+        guard cleanupTask == nil else { return }
+        cleanupTask = Task {
+            try? await Task.sleep(for: .seconds(2))
+            cleanupTask = nil
+            removeGonePhotos()
+        }
+    }
+
+    /// Quita del widget las fotos que se borraron o se ocultaron en Fotos.
+    private func removeGonePhotos() {
+        guard hasAccess, !items.isEmpty else { return }
+        let ids = items.map(\.id)
+        Task {
+            let gone = await Task.detached(priority: .utility) { PhotoLibrary.goneIDs(among: ids) }.value
+            let kept = items.filter { !gone.contains($0.id) }
+            guard kept.count < items.count else { return }
+            setPool(Manifest(items: kept, generatedAt: lastRefresh ?? .now, config: poolConfig))
+            if kept.isEmpty { refreshIfStale() }
         }
     }
 
@@ -255,7 +307,9 @@ final class AppModel: ObservableObject {
 
     var statusLine: String {
         if isBuilding { return progressText.isEmpty ? "Preparando fotos…" : progressText }
-        if !config.isReady { return "Elige al menos un álbum" }
+        if !config.isReady {
+            return photoCount > 0 ? "Elige al menos un álbum. Hasta entonces siguen las fotos de antes." : "Elige al menos un álbum"
+        }
         guard photoCount > 0 else { return "Sin fotos todavía" }
         var text = "\(photoCount) fotos en memoria"
         if let lastRefresh {

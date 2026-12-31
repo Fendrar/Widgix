@@ -16,11 +16,17 @@ enum PhotoSchedule {
     }
 
     /// En los widgets anchos (mediano y extragrande) una foto vertical se quedaría en una franja,
-    /// así que ahí solo salen las horizontales, si hay bastantes.
+    /// así que ahí solo salen las horizontales, si hay bastantes. En los altos, al revés.
     static func candidates(_ items: [PhotoItem], widgetAspect: Double) -> [PhotoItem] {
-        guard widgetAspect > 1.4 else { return items }
-        let landscape = items.filter { $0.height > 0 && Double($0.width) / Double($0.height) >= 1.2 }
-        return landscape.count >= max(10, items.count / 10) ? landscape : items
+        let fitting: [PhotoItem]
+        if widgetAspect > 1.4 {
+            fitting = items.filter { Double($0.width) >= Double($0.height) * 1.2 }
+        } else if widgetAspect < 0.7 {
+            fitting = items.filter { Double($0.height) >= Double($0.width) * 1.2 }
+        } else {
+            return items
+        }
+        return fitting.count >= max(10, items.count / 10) ? fitting : items
     }
 
     /// Cuándo empieza el turno que va `steps` posiciones después del actual.

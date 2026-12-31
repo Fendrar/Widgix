@@ -10,6 +10,9 @@ struct WidgetPreview: View {
 
     private var size: CGSize { model.points(for: widget) }
 
+    /// El pequeño se ve pequeño; los grandes, lo que quepa sin ocupar todo el panel de alto.
+    private var maxWidth: CGFloat { min(size.width, 420 * size.width / size.height) }
+
     private var item: PhotoItem? {
         PhotoSchedule.item(in: model.items, intervalMinutes: model.config.intervalMinutes,
                            offset: model.offset + browse, widgetAspect: size.width / size.height)
@@ -33,7 +36,7 @@ struct WidgetPreview: View {
                 }
             }
             .aspectRatio(size.width / size.height, contentMode: .fit)
-            .frame(maxWidth: size.width)   // el pequeño se ve pequeño; los grandes, lo que quepa
+            .frame(maxWidth: maxWidth)
             .clipShape(.rect(cornerRadius: widget.isCompact ? 18 : 22))
             .overlay(alignment: .topTrailing) { arrows.padding(10) }
             .shadow(color: .black.opacity(0.18), radius: 8, y: 3)

@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 /// El widget no puede leer la biblioteca de Fotos, así que la app le exporta copias JPEG
 /// de 1600 px junto con el análisis de encuadre de cada una.
 enum PoolBuilder {
-    /// Lado mayor de las copias. De sobra para un widget de 344 pt en pantalla Retina.
+    /// Lado mayor de las copias. Suficiente para los widgets extragrandes (704 pt) en pantalla Retina.
     private static let exportSide: CGFloat = 1600
 
     /// Proporciones (ancho / alto) aceptadas. Fuera quedan las panorámicas y las tiras verticales,
@@ -20,15 +20,30 @@ enum PoolBuilder {
         let album: String   // álbum del que salió, por si la foto no está en ninguno tuyo
     }
 
+    enum BuildError: LocalizedError {
+        case libraryUnavailable, nothingDownloaded
+
+        var errorDescription: String? {
+            switch self {
+            case .libraryUnavailable: "La biblioteca de Fotos no está disponible ahora mismo."
+            case .nothingDownloaded: "No se pudieron descargar fotos nuevas de iCloud. Revisa la conexión a internet."
+            }
+        }
+    }
+
+    /// Las copias viejas no se borran aquí, sino al poner en marcha la selección nueva
+    /// (`removeUnusedFiles`). Así, si algo falla o se cancela, el widget no se queda sin fotos.
     static func build(config: WidgetConfig,
                       progress: @escaping @MainActor (Double, String) -> Void) async throws -> Manifest {
+        guard PhotoLibrary.isAvailable else { throw BuildError.libraryUnavailable }
         await progress(0, "Eligiendo fotos…")
         let picks = config.source == .library ? pickFromLibrary(config) : pickFromAlbums(config)
         try Task.checkCancellation()
 
         let fm = FileManager.default
         try fm.createDirectory(at: AppGroup.photosDir, withIntermediateDirectories: true)
-        let previous = Dictionary((SharedStore.manifest?.items ?? []).map { ($0.id, $0) }) { first, _ in first }
+        let old = SharedStore.manifest
+        let previous = Dictionary((old?.items ?? []).map { ($0.id, $0) }) { first, _ in first }
 
         var items = [PhotoItem?](repeating: nil, count: picks.count)
         var done = 0
@@ -43,8 +58,10 @@ enum PoolBuilder {
                 group.addTask {
                     try Task.checkCancellation()
                     if var item = previous[pick.asset.localIdentifier], fm.fileExists(atPath: item.fileURL.path) {
-                        // Ya estaba exportada; solo se actualizan sus álbumes, por si cambiaron.
+                        // Ya estaba exportada; solo se actualiza el pie de foto, por si cambió.
                         item.album = PhotoLibrary.albumNames(for: pick.asset, fallback: pick.album)
+                        item.date = pick.asset.creationDate
+                        item.utcOffset = PhotoLibrary.captureOffset(of: pick.asset)
                         return (index, item)
                     }
                     return (index, await export(pick))
@@ -60,9 +77,25 @@ enum PoolBuilder {
             }
         }
 
-        let exported = items.compactMap { $0 }
-        removeUnusedFiles(keeping: Set(exported.map(\.file)))
-        return Manifest(items: exported, generatedAt: .now, source: config.source)
+        var exported = items.compactMap { $0 }
+        // Sin conexión no se pueden descargar las fotos que solo están en iCloud.
+        if exported.isEmpty && !picks.isEmpty { throw BuildError.nothingDownloaded }
+        let missing = picks.count - exported.count
+        if missing > 0, let old, let oldConfig = old.config, config.drawsFromSamePhotos(as: oldConfig) {
+            // El hueco de las que faltan lo llenan otras de la selección anterior.
+            exported += stillUsable(old.items, excluding: Set(exported.map(\.id))).prefix(missing)
+            exported.shuffle()
+        }
+        return Manifest(items: exported, generatedAt: .now, config: config)
+    }
+
+    /// Fotos de la selección anterior que conservan su copia y siguen visibles en la biblioteca.
+    private static func stillUsable(_ items: [PhotoItem], excluding used: Set<String>) -> [PhotoItem] {
+        let candidates = items.filter {
+            !used.contains($0.id) && FileManager.default.fileExists(atPath: $0.fileURL.path)
+        }
+        let gone = PhotoLibrary.goneIDs(among: candidates.map(\.id))
+        return candidates.filter { !gone.contains($0.id) }.shuffled()
     }
 
     // MARK: - Elegir
@@ -170,6 +203,7 @@ enum PoolBuilder {
             id: pick.asset.localIdentifier,
             file: file,
             date: pick.asset.creationDate,
+            utcOffset: PhotoLibrary.captureOffset(of: pick.asset),
             album: PhotoLibrary.albumNames(for: pick.asset, fallback: pick.album),
             width: cgImage.width,
             height: cgImage.height,
@@ -184,7 +218,7 @@ enum PoolBuilder {
         String(id.map { $0.isLetter || $0.isNumber ? $0 : "_" }) + ".jpg"
     }
 
-    private static func removeUnusedFiles(keeping files: Set<String>) {
+    static func removeUnusedFiles(keeping files: Set<String>) {
         let fm = FileManager.default
         guard let existing = try? fm.contentsOfDirectory(atPath: AppGroup.photosDir.path) else { return }
         for file in existing where !files.contains(file) {

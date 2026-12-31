@@ -15,8 +15,8 @@ configFiles:
 
 settings:
   base:
-    MARKETING_VERSION: "1.1"
-    CURRENT_PROJECT_VERSION: "3"
+    MARKETING_VERSION: "1.2"
+    CURRENT_PROJECT_VERSION: "4"
     SWIFT_VERSION: "5.0"
     # Manual signing with the "Apple Development" certificate of your Apple ID.
     # This app doesn't need a provisioning profile on macOS.
