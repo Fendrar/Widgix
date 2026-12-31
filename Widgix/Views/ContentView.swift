@@ -16,6 +16,7 @@ struct ContentView: View {
         NavigationSplitView(columnVisibility: $columns) {
             Sidebar(filter: $filter)
                 .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 280)
+                .toolbar(removing: usesWholeLibrary ? .sidebarToggle : nil)
         } detail: {
             Group {
                 if !model.hasAccess {
@@ -35,9 +36,13 @@ struct ContentView: View {
                 .inspectorColumnWidth(min: 310, ideal: 340, max: 420)
         }
         .toolbar { toolbar }
+        // La barra lateral solo filtra álbumes: con toda la biblioteca no pinta nada, así que
+        // no sale, ni su botón, ni se puede abrir arrastrando el borde.
         .onChange(of: model.config.source, initial: true) {
-            // Con toda la biblioteca no hace falta la lista de álbumes.
             withAnimation { columns = usesWholeLibrary ? .detailOnly : .all }
+        }
+        .onChange(of: columns) {
+            if usesWholeLibrary && columns != .detailOnly { columns = .detailOnly }
         }
         .onAppear {
             WindowOpener.shared.open = { openWindow(id: "main") }
