@@ -38,9 +38,11 @@ Widgix is built around three settings:
 
 | Setting | What it does | Options |
 | --- | --- | --- |
-| **Photos in memory** (*Fotos en memoria*) | How many randomly chosen photos Widgix keeps ready for the widget. | 50, 100, 200, 400 or 800 |
-| **Change photo every** (*Cambiar de foto cada*) | How long each photo stays on the widget. | 5 minutes to 1 day |
-| **Refresh photos** (*Renovar las fotos*) | How often the photos in memory are swapped for a new random selection. | Every hour, 6 hours, 12 hours, day, 3 days, week, or never (only when you click *Mezclar fotos nuevas*) |
+| **Photos in memory** | How many randomly chosen photos Widgix keeps ready for the widget. | 50, 100, 200, 400 or 800 |
+| **Change photo every** | How long each photo stays on the widget. | 5 minutes to 1 day |
+| **Refresh photos** | When the photos in memory are swapped for a new random selection. | Once all of them have been shown, after 2 or 3 rounds, or never (only when you click *Pick New Photos*) |
+
+The three go together: 100 photos at one every 5 minutes take about 8 hours to go around, so that's when Widgix picks another 100. Change either of the first two and the refresh time adjusts itself, so no photo is swapped out before you've had the chance to see it.
 
 There are also a few options: show or hide the caption, the "next photo" button, skip screenshots, split evenly between albums (album mode only) and open at login.
 
@@ -87,18 +89,18 @@ Right-click the desktop › **Edit Widgets…** › search for **Widgix** › dr
 
 ## Using it
 
-- At the top of the window, choose where photos come from: **Toda la biblioteca** (whole library) or **Álbumes que elija** (albums I choose).
+- At the top of the window, choose where photos come from: **Whole Library** or **Albums I Choose**.
 - The panel on the right shows a live preview for each widget size that matches the real widget exactly, plus all the settings.
 - When you close the window, Widgix keeps running in the background so it can refresh the photos. Open it again from Applications or Spotlight to get the window back, or press ⌘Q with the window open to quit.
 - Shortcuts: ⌘N shows the next photo, ⌘R picks new photos.
 
-The interface is in Spanish for now. Translations are welcome.
+Widgix is in English and Spanish, and follows the language of your Mac. To use the other one, add Widgix in **System Settings › General › Language & Region › Applications**.
 
 ## How it works
 
 A macOS widget can't read the Photos library, can't play video and has very little memory. So the app does the heavy lifting:
 
-1. The app picks photos at random, exports a 1600 px JPEG copy of each one to a folder it shares with the widget (an *App Group*) and analyzes it with Vision to find faces and the main subject. It repeats this as often as **Refresh photos** says, reusing copies of photos it already had. If you're offline and some photos only live in iCloud, it keeps earlier ones instead.
+1. The app picks photos at random, exports a 1600 px JPEG copy of each one to a folder it shares with the widget (an *App Group*) and analyzes it with Vision to find faces and the main subject. It repeats this when **Refresh photos** says, reusing copies of photos it already had. If you're offline and some photos only live in iCloud, it keeps earlier ones instead.
 2. Each widget reads those copies, crops them with `SmartCrop` to its own exact size and prepares about two hours of photos at a time. macOS silently drops widget timelines that are too large, so each batch holds at most 6 pre-compressed photos.
 3. Which photo is showing is worked out from the current time, without storing anything. That's why the widget and the preview in the app always agree.
 
@@ -107,7 +109,7 @@ Widgix/           The app
   Library/        Photos library access: albums, picking and exporting photos, Vision analysis
   Views/          The window (SwiftUI)
 WidgixWidget/     The widget (WidgetKit)
-Shared/           Code used by both: models, shared folder, cropping, photo schedule
+Shared/           Code used by both: models, shared folder, cropping, photo schedule, translations
 Config/           Code signing and identifiers
 project.yml       XcodeGen project
 install.sh        Builds and installs the app
@@ -129,13 +131,15 @@ make-dmg.sh       Builds the disk image for a release
 ## Uninstalling
 
 1. Remove the widget from the desktop.
-2. Turn off *Abrir al iniciar sesión* (open at login) in Widgix's settings.
+2. Turn off *Open at login* in Widgix's settings.
 3. Quit Widgix (⌘Q with the window open) and delete it from Applications.
 4. To also delete the photo copies, remove `~/Library/Group Containers/<Team ID>.<prefix>.Widgix/`.
 
 ## Contributing
 
 Issues and pull requests are welcome. If you change anything in the widget, test it on the real desktop: the in-app preview helps, but WidgetKit has its own rules about memory, timeline size and when it reloads.
+
+Translations are welcome too. Open `Shared/Localizable.xcstrings` and `Widgix/InfoPlist.xcstrings` in Xcode, add your language with the **+** button and fill in the texts. The strings in the code are in Spanish, so the English column is there as a guide. If you add a new string to the code, fill in both the Spanish and the English text.
 
 ## License
 

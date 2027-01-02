@@ -6,7 +6,7 @@ enum AlbumFilter: Hashable {
     case selected
     case section(AlbumSection)
 
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
         case .all: "Álbumes"
         case .selected: "En el widget"

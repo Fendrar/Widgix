@@ -76,8 +76,8 @@ struct WidgetPreview: View {
     }
 
     private var footnote: String {
-        guard let item else { return "Sin fotos" }
-        let album = item.album.isEmpty ? "sin álbum" : item.album
-        return browse == 0 ? "Ahora en el widget · \(album)" : album
+        guard let item else { return String(localized: "Sin fotos") }
+        let album = item.album.isEmpty ? String(localized: "sin álbum") : item.album
+        return browse == 0 ? String(localized: "Ahora en el widget · \(album)") : album
     }
 }

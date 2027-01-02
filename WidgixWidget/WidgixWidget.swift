@@ -3,6 +3,10 @@ import WidgetKit
 
 @main
 struct WidgixWidgetBundle: WidgetBundle {
+    init() {
+        StaleProcess.rememberVersion()
+    }
+
     var body: some Widget {
         WidgixWidget()
     }

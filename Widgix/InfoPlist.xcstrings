@@ -1,0 +1,57 @@
+{
+  "sourceLanguage" : "es",
+  "strings" : {
+    "NSAppleEventsUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you click a photo on the widget, Widgix opens it in the Photos app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al hacer clic en una foto del widget, Widgix la abre en la app Fotos."
+          }
+        }
+      }
+    },
+    "NSHumanReadableCopyright" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "© 2026 Fernando Novillo Aguirre. GPL-3.0 license."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "© 2026 Fernando Novillo Aguirre. Licencia GPL-3.0."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgix picks photos from your library to show them on the widget. Your photos never leave your Mac."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgix elige fotos de tu biblioteca para mostrarlas en el widget. Las fotos no salen de tu Mac."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -33,7 +33,7 @@ struct ContentView: View {
         }
         .inspector(isPresented: $showSettings) {
             SettingsPanel()
-                .inspectorColumnWidth(min: 310, ideal: 340, max: 420)
+                .inspectorColumnWidth(min: 330, ideal: 340, max: 420)
         }
         .toolbar { toolbar }
         // La barra lateral solo filtra álbumes: con toda la biblioteca no pinta nada, así que
@@ -98,19 +98,17 @@ struct ContentView: View {
         }
     }
 
-    private var title: String {
+    private var title: LocalizedStringResource {
         if usesWholeLibrary { return "Toda la biblioteca" }
         return (filter ?? .all).title
     }
 
     private var subtitle: String {
-        if usesWholeLibrary { return "\(model.libraryCount.formatted()) fotos" }
-        let albums = model.config.selectedAlbumIDs.count
-        let photos = model.selectedPhotoEstimate.formatted()
-        switch albums {
-        case 0: return "Toca los álbumes que quieres ver en el widget"
-        case 1: return "1 álbum en el widget · \(photos) fotos"
-        default: return "\(albums) álbumes en el widget · \(photos) fotos"
-        }
+        if usesWholeLibrary { return String(localized: "\(model.libraryCount) fotos") }
+        let count = model.config.selectedAlbumIDs.count
+        guard count > 0 else { return String(localized: "Toca los álbumes que quieres ver en el widget") }
+        let albums = String(localized: "\(count) álbumes en el widget")
+        let photos = String(localized: "\(model.selectedPhotoEstimate) fotos")
+        return "\(albums) · \(photos)"
     }
 }

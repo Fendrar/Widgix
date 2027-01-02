@@ -13,7 +13,7 @@ struct WidgetConfig: Codable, Equatable {
     var selectedAlbumIDs: [String] = []
     var poolSize = 200          // fotos en memoria
     var intervalMinutes = 30    // cada cuánto cambia la foto del widget
-    var refreshHours = 24       // cada cuánto se eligen fotos nuevas; 0 = solo a mano
+    var refreshLaps = 1         // tras cuántas vueltas completas se eligen fotos nuevas; 0 = solo a mano
     var balanceAlbums = true
     var excludeScreenshots = true
     var showCaption = true
@@ -30,19 +30,33 @@ struct WidgetConfig: Codable, Equatable {
         selectedAlbumIDs = try c.decodeIfPresent([String].self, forKey: .selectedAlbumIDs) ?? defaults.selectedAlbumIDs
         poolSize = try c.decodeIfPresent(Int.self, forKey: .poolSize) ?? defaults.poolSize
         intervalMinutes = try c.decodeIfPresent(Int.self, forKey: .intervalMinutes) ?? defaults.intervalMinutes
-        refreshHours = try c.decodeIfPresent(Int.self, forKey: .refreshHours) ?? defaults.refreshHours
+        refreshLaps = try c.decodeIfPresent(Int.self, forKey: .refreshLaps) ?? defaults.refreshLaps
+        if !c.contains(.refreshLaps) {
+            // Hasta la 1.2 se guardaban horas sueltas. De ahí solo se conserva el «nunca».
+            let old = try decoder.container(keyedBy: OldKeys.self)
+            if try old.decodeIfPresent(Int.self, forKey: .refreshHours) == 0 { refreshLaps = 0 }
+        }
         balanceAlbums = try c.decodeIfPresent(Bool.self, forKey: .balanceAlbums) ?? defaults.balanceAlbums
         excludeScreenshots = try c.decodeIfPresent(Bool.self, forKey: .excludeScreenshots) ?? defaults.excludeScreenshots
         showCaption = try c.decodeIfPresent(Bool.self, forKey: .showCaption) ?? defaults.showCaption
         showNextButton = try c.decodeIfPresent(Bool.self, forKey: .showNextButton) ?? defaults.showNextButton
     }
 
+    private enum OldKeys: CodingKey { case refreshHours }
+
     /// Hay de dónde sacar fotos.
     var isReady: Bool { source == .library || !selectedAlbumIDs.isEmpty }
 
+    /// Lo que se queda cada foto en el widget.
+    var photoDuration: TimeInterval { TimeInterval(max(1, intervalMinutes) * 60) }
+
+    /// Lo que tardan en salir todas las fotos en memoria, una detrás de otra: una vuelta.
+    var lapDuration: TimeInterval { TimeInterval(max(1, poolSize)) * photoDuration }
+
     /// Cada cuánto se renuevan las fotos en memoria, o `nil` si solo se hace con «Mezclar».
+    /// Va por vueltas y no por horas: así ninguna se cambia sin haber salido.
     var refreshInterval: TimeInterval? {
-        refreshHours > 0 ? TimeInterval(refreshHours) * 3600 : nil
+        refreshLaps > 0 ? TimeInterval(refreshLaps) * lapDuration : nil
     }
 
     /// Cambios que obligan a elegir fotos nuevas. Los demás solo recargan el widget.

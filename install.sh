@@ -53,6 +53,9 @@ echo "Installing in /Applications…"
 pkill -x Widgix || true
 rm -rf /Applications/Widgix.app
 ditto $BUILT_APP /Applications/Widgix.app
+# The widget runs in its own process. If the old one is still alive, macOS sees that its version
+# doesn't match and stops refreshing the widget. It starts again by itself, with the new version.
+pkill -x WidgixWidget || true
 
 # Make sure macOS only knows about the copy in /Applications (otherwise Spotlight and the widget gallery show two).
 $LSREGISTER -u $BUILT_APP 2>/dev/null || true

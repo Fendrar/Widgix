@@ -13,7 +13,7 @@ struct LibraryOverview: View {
                 VStack(spacing: 8) {
                     Text("Todas tus fotos")
                         .font(.largeTitle.weight(.bold))
-                    Text("Widgix usa las \(model.libraryCount.formatted()) fotos de tu biblioteca, estén o no en algún álbum. Guarda \(model.config.poolSize) elegidas al azar para el widget y \(renewal).")
+                    Text(explanation)
                         .font(.title3)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -49,8 +49,20 @@ struct LibraryOverview: View {
         }
     }
 
-    private var renewal: String {
-        model.config.refreshPhrase.map { "las cambia por otras \($0)" } ?? "no las cambia hasta que pulses «Mezclar»"
+    private var explanation: String {
+        let photos = String(localized: "Widgix usa las \(model.libraryCount) fotos de tu biblioteca, estén o no en algún álbum.")
+        return "\(photos) \(String(localized: renewal))"
+    }
+
+    private var renewal: LocalizedStringResource {
+        let count = model.config.poolSize
+        let laps = model.config.refreshLaps
+        guard let time = model.config.refreshInterval?.roughly else {
+            return "Guarda \(count) elegidas al azar para el widget y no las cambia hasta que pulses «Mezclar»."
+        }
+        return laps == 1
+            ? "Guarda \(count) elegidas al azar para el widget y las cambia por otras cuando ya han salido todas, en \(time)."
+            : "Guarda \(count) elegidas al azar para el widget y las cambia por otras tras \(laps) vueltas, en \(time)."
     }
 }
 

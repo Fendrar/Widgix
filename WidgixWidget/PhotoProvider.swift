@@ -15,14 +15,17 @@ struct PhotoEntry: TimelineEntry {
 /// y al acabar macOS pide la siguiente.
 struct PhotoProvider: TimelineProvider {
     func placeholder(in context: Context) -> PhotoEntry {
-        PhotoEntry(date: .now, isPlaceholder: true)
+        StaleProcess.exitIfUpdated()
+        return PhotoEntry(date: .now, isPlaceholder: true)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (PhotoEntry) -> Void) {
+        StaleProcess.exitIfUpdated()
         completion(entries(for: context, count: 1)[0])
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<PhotoEntry>) -> Void) {
+        StaleProcess.exitIfUpdated()
         let list = entries(for: context, count: entryCount(intervalMinutes: SharedStore.config.intervalMinutes))
         // Si aún no hay fotos, vuelve a mirar en media hora.
         let policy: TimelineReloadPolicy = list[0].item == nil ? .after(.now.addingTimeInterval(30 * 60)) : .atEnd

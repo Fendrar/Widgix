@@ -24,19 +24,23 @@ struct SettingsPanel: View {
             Section {
                 Picker("Fotos en memoria", selection: $model.config.poolSize) {
                     ForEach(WidgetConfig.poolSizeChoices(including: model.config.poolSize), id: \.self) {
-                        Text("\($0)").tag($0)
+                        Text($0, format: .number).tag($0)
                     }
                 }
                 .help("Cuántas fotos elegidas al azar tiene Widgix listas para el widget")
 
                 Picker("Cambiar de foto cada", selection: $model.config.intervalMinutes) {
-                    ForEach(WidgetConfig.intervalChoices, id: \.minutes) { Text($0.label).tag($0.minutes) }
+                    ForEach(WidgetConfig.intervalChoices, id: \.self) { Text(WidgetConfig.intervalLabel(minutes: $0)).tag($0) }
                 }
 
-                Picker("Renovar las fotos", selection: $model.config.refreshHours) {
-                    ForEach(WidgetConfig.refreshChoices, id: \.hours) { Text($0.label).tag($0.hours) }
+                Picker(selection: $model.config.refreshLaps) {
+                    ForEach(WidgetConfig.refreshChoices, id: \.self) { Text(model.config.refreshChoice(laps: $0)).tag($0) }
+                } label: {
+                    Text("Renovar las fotos")
+                } currentValueLabel: {
+                    Text(model.config.refreshLabel(laps: model.config.refreshLaps))
                 }
-                .help("Cada cuánto Widgix cambia las fotos en memoria por otras elegidas al azar")
+                .help("Cuándo Widgix cambia las fotos en memoria por otras elegidas al azar. El tiempo sale de los otros dos ajustes")
             } header: {
                 Text("Parámetros")
             } footer: {
@@ -76,50 +80,123 @@ struct SettingsPanel: View {
         .formStyle(.grouped)
     }
 
+    /// Explica cómo van de la mano los tres parámetros.
     private var parametersFootnote: String {
-        let from = model.config.source == .library ? "de toda tu biblioteca" : "de los álbumes que marcaste"
-        var text = "Las fotos en memoria se eligen al azar \(from)"
-        if model.storageBytes > 0 {
-            text += " y ocupan \(ByteCountFormatter.string(fromByteCount: model.storageBytes, countStyle: .file))"
+        let config = model.config
+        let count = config.poolSize
+        let laps = config.refreshLaps
+        var sentences = [String(localized: "Con \(count) fotos, \(config.onePerInterval), salen todas en \(config.lapDuration.roughly).")]
+        // Frases enteras y no trozos sueltos: en otros idiomas el orden puede ser distinto.
+        switch (laps, config.source) {
+        case (0, _):
+            sentences.append(String(localized: "Después vuelven a empezar, hasta que pulses «Mezclar fotos nuevas»."))
+        case (1, .library):
+            sentences.append(String(localized: "Después, Widgix elige otras \(count) al azar de toda tu biblioteca."))
+        case (1, .albums):
+            sentences.append(String(localized: "Después, Widgix elige otras \(count) al azar de los álbumes que marcaste."))
+        case (_, .library):
+            sentences.append(String(localized: "Tras \(laps) vueltas, Widgix elige otras \(count) al azar de toda tu biblioteca."))
+        case (_, .albums):
+            sentences.append(String(localized: "Tras \(laps) vueltas, Widgix elige otras \(count) al azar de los álbumes que marcaste."))
         }
-        text += ". "
         if model.isBuilding {
-            text += "Renovándolas ahora…"
+            sentences.append(String(localized: "Renovándolas ahora…"))
         } else if let next = model.nextRefresh {
-            text += next <= .now ? "Se renuevan enseguida." : "Próxima renovación: \(next.formatted(.relative(presentation: .named)))."
-        } else {
-            text += "No cambian hasta que pulses «Mezclar fotos nuevas»."
+            sentences.append(next <= .now
+                ? String(localized: "Se renuevan enseguida.")
+                : String(localized: "Próxima renovación: \(next.formatted(.relative(presentation: .named)))."))
         }
-        return text
+        if model.storageBytes > 0 {
+            let size = ByteCountFormatter.string(fromByteCount: model.storageBytes, countStyle: .file)
+            sentences.append(String(localized: "Ocupan \(size)."))
+        }
+        return sentences.joined(separator: " ")
     }
 }
 
 // MARK: - Opciones de los parámetros
 
 extension WidgetConfig {
-    static let intervalChoices: [(minutes: Int, label: String)] = [
-        (5, "5 minutos"), (10, "10 minutos"), (15, "15 minutos"), (30, "30 minutos"),
-        (60, "1 hora"), (120, "2 horas"), (240, "4 horas"), (720, "12 horas"), (1440, "1 día"),
-    ]
+    /// Minutos que puede quedarse cada foto.
+    static let intervalChoices = [5, 10, 15, 30, 60, 120, 240, 720, 1440]
 
-    static let refreshChoices: [(hours: Int, label: String, phrase: String?)] = [
-        (1, "Cada hora", "cada hora"),
-        (6, "Cada 6 horas", "cada 6 horas"),
-        (12, "Cada 12 horas", "cada 12 horas"),
-        (24, "Cada día", "cada día"),
-        (72, "Cada 3 días", "cada 3 días"),
-        (168, "Cada semana", "cada semana"),
-        (0, "Nunca", nil),
-    ]
+    /// «5 minutos», «1 hora», «1 día»… en el idioma de la app.
+    static func intervalLabel(minutes: Int) -> String {
+        Duration.seconds(minutes * 60).formatted(.units(allowed: [.days, .hours, .minutes], width: .wide))
+    }
+
+    /// Vueltas completas antes de renovar las fotos; 0 = nunca.
+    static let refreshChoices = [1, 2, 3, 0]
 
     /// Las cantidades de siempre, más la guardada si es otra (de una versión anterior).
     static func poolSizeChoices(including current: Int) -> [Int] {
         Array(Set([50, 100, 200, 400, 800, current])).sorted()
     }
 
-    /// «cada día», «cada hora»… o `nil` si la renovación automática está apagada.
-    var refreshPhrase: String? {
-        Self.refreshChoices.first { $0.hours == refreshHours }?.phrase
-            ?? (refreshHours > 0 ? "cada \(refreshHours) horas" : nil)
+    /// «Cada 8 horas», «Cada día»… según los otros dos ajustes.
+    func refreshLabel(laps: Int) -> String {
+        laps == 0 ? String(localized: "Nunca") : (TimeInterval(laps) * lapDuration).everyRoughly
+    }
+
+    /// Lo mismo, con el porqué: «Cada 8 horas · al verlas todas», «Cada 17 horas · tras 2 vueltas»…
+    func refreshChoice(laps: Int) -> String {
+        switch laps {
+        case 0: refreshLabel(laps: 0)
+        case 1: String(localized: "\(refreshLabel(laps: 1)) · al verlas todas")
+        default: String(localized: "\(refreshLabel(laps: laps)) · tras \(laps) vueltas")
+        }
+    }
+
+    /// «una cada 5 minutos», «una cada hora», «una cada día»…
+    var onePerInterval: String {
+        switch intervalMinutes {
+        case let m where m >= 1440 && m % 1440 == 0: String(localized: "una cada \(m / 1440) días")
+        case let m where m >= 60 && m % 60 == 0: String(localized: "una cada \(m / 60) horas")
+        default: String(localized: "una cada \(intervalMinutes) minutos")
+        }
+    }
+}
+
+// MARK: - Tiempos redondeados
+
+// Aquí solo están los plurales; los singulares («una hora», «Cada día») van en Localizable.xcstrings.
+extension TimeInterval {
+    /// «unas 8 horas», «un día», «unos 4 días»…
+    var roughly: String {
+        let (count, unit) = rounded
+        return switch unit {
+        case .hour: String(localized: "unas \(count) horas")
+        case .day: String(localized: "unos \(count) días")
+        case .week: String(localized: "unas \(count) semanas")
+        case .month: String(localized: "unos \(count) meses")
+        case .year: String(localized: "unos \(count) años")
+        }
+    }
+
+    /// «Cada 8 horas», «Cada día», «Cada 4 días»…
+    var everyRoughly: String {
+        let (count, unit) = rounded
+        return switch unit {
+        case .hour: String(localized: "Cada \(count) horas")
+        case .day: String(localized: "Cada \(count) días")
+        case .week: String(localized: "Cada \(count) semanas")
+        case .month: String(localized: "Cada \(count) meses")
+        case .year: String(localized: "Cada \(count) años")
+        }
+    }
+
+    private enum Unit { case hour, day, week, month, year }
+
+    /// En la unidad más cómoda de leer: horas hasta casi un día, días hasta dos semanas…
+    private var rounded: (count: Int, unit: Unit) {
+        let days = self / 86_400
+        func count(_ value: Double) -> Int { max(1, Int(value.rounded())) }
+        return switch days {
+        case ..<0.9: (count(days * 24), .hour)
+        case ..<13.5: (count(days), .day)
+        case ..<59: (count(days / 7), .week)
+        case ..<540: (count(days / 30.44), .month)
+        default: (count(days / 365.25), .year)
+        }
     }
 }

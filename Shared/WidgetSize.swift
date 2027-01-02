@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 
 /// Los tamaños de widget del escritorio de macOS.
 enum WidgetSize: String, CaseIterable, Codable, Identifiable {
@@ -12,7 +12,7 @@ enum WidgetSize: String, CaseIterable, Codable, Identifiable {
 
     var id: String { rawValue }
 
-    var label: String {
+    var label: LocalizedStringResource {
         switch self {
         case .small: "Pequeño"
         case .medium: "Mediano"

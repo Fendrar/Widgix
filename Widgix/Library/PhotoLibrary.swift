@@ -6,7 +6,7 @@ enum AlbumSection: Int, CaseIterable, Identifiable {
 
     var id: Int { rawValue }
 
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
         case .mine: "Mis álbumes"
         case .shared: "Álbumes compartidos"
@@ -113,7 +113,7 @@ enum PhotoLibrary {
             guard assets.count > 0 else { return }
             albums.append(AlbumInfo(
                 id: collection.localIdentifier,
-                title: collection.localizedTitle ?? "Sin nombre",
+                title: collection.localizedTitle ?? String(localized: "Sin nombre"),
                 count: assets.count,
                 section: .smart,
                 sortKey: smartAlbumOrder.firstIndex(of: collection.assetCollectionSubtype) ?? .max,
@@ -127,7 +127,7 @@ enum PhotoLibrary {
             let cover = PHAsset.fetchKeyAssets(in: collection, options: imagesOnly)?.firstObject ?? assets.lastObject
             albums.append(AlbumInfo(
                 id: collection.localIdentifier,
-                title: collection.localizedTitle ?? "Sin nombre",
+                title: collection.localizedTitle ?? String(localized: "Sin nombre"),
                 count: assets.count,
                 section: collection.assetCollectionSubtype == .albumCloudShared ? .shared : .mine,
                 sortKey: 0,

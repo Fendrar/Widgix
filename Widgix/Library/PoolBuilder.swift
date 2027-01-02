@@ -25,8 +25,8 @@ enum PoolBuilder {
 
         var errorDescription: String? {
             switch self {
-            case .libraryUnavailable: "La biblioteca de Fotos no está disponible ahora mismo."
-            case .nothingDownloaded: "No se pudieron descargar fotos nuevas de iCloud. Revisa la conexión a internet."
+            case .libraryUnavailable: String(localized: "La biblioteca de Fotos no está disponible ahora mismo.")
+            case .nothingDownloaded: String(localized: "No se pudieron descargar fotos nuevas de iCloud. Revisa la conexión a internet.")
             }
         }
     }
@@ -36,7 +36,7 @@ enum PoolBuilder {
     static func build(config: WidgetConfig,
                       progress: @escaping @MainActor (Double, String) -> Void) async throws -> Manifest {
         guard PhotoLibrary.isAvailable else { throw BuildError.libraryUnavailable }
-        await progress(0, "Eligiendo fotos…")
+        await progress(0, String(localized: "Eligiendo fotos…"))
         let picks = config.source == .library ? pickFromLibrary(config) : pickFromAlbums(config)
         try Task.checkCancellation()
 
@@ -72,7 +72,8 @@ enum PoolBuilder {
             while let (index, item) = try await group.next() {
                 items[index] = item
                 done += 1
-                await progress(Double(done) / Double(picks.count), "Preparando fotos \(done) de \(picks.count)…")
+                await progress(Double(done) / Double(picks.count),
+                               String(localized: "Preparando fotos \(done) de \(picks.count)…"))
                 if next < picks.count { startNext() }
             }
         }
@@ -118,7 +119,7 @@ enum PoolBuilder {
         var albums: [(title: String, assets: PHFetchResult<PHAsset>)] = []
         collections.enumerateObjects { collection, _, _ in
             let assets = PHAsset.fetchAssets(in: collection, options: PhotoLibrary.imagesOnly)
-            if assets.count > 0 { albums.append((collection.localizedTitle ?? "Álbum", assets)) }
+            if assets.count > 0 { albums.append((collection.localizedTitle ?? String(localized: "Álbum"), assets)) }
         }
         guard !albums.isEmpty else { return [] }
 

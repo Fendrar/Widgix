@@ -36,10 +36,10 @@ final class AppModel: ObservableObject {
             SharedStore.config = config
             if config.needsNewPool(comparedTo: oldValue) {
                 scheduleRebuild()
-            } else if config.refreshHours != oldValue.refreshHours {
-                refreshIfStale()   // p. ej. de «cada día» a «cada hora» con fotos de hace tres horas
             } else {
                 WidgetCenter.shared.reloadAllTimelines()
+                // P. ej. al pasar de 30 minutos por foto a 5, puede que ya toque renovarlas.
+                if config.refreshInterval != oldValue.refreshInterval { refreshIfStale() }
             }
         }
     }
@@ -66,12 +66,26 @@ final class AppModel: ObservableObject {
 
     func start() {
         WidgetCenter.shared.reloadAllTimelines()
+        reloadAgainIfUpdated()
         PoolBuilder.removeUnusedFiles(keeping: Set(items.map(\.file)))   // de una selección a medias
         measureStorage()
         if hasAccess { startUsingLibrary() }
         // Mientras siga abierta (aunque sea sin ventana), Widgix mira cada 10 minutos si toca renovar.
         refreshTimer = Timer.scheduledTimer(withTimeInterval: 10 * 60, repeats: true) { _ in
             Task { @MainActor in AppModel.shared.refreshIfStale() }
+        }
+    }
+
+    /// Recién actualizada, puede que la primera recarga solo sirva para cerrar el proceso antiguo
+    /// del widget (`StaleProcess`). Se pide otra para que no se quede esperando al próximo intento.
+    private func reloadAgainIfUpdated() {
+        let info = Bundle.main.infoDictionary
+        let version = "\(info?["CFBundleShortVersionString"] ?? "") (\(info?["CFBundleVersion"] ?? ""))"
+        guard UserDefaults.standard.string(forKey: "lastVersion") != version else { return }
+        UserDefaults.standard.set(version, forKey: "lastVersion")
+        Task {
+            try? await Task.sleep(for: .seconds(5))
+            WidgetCenter.shared.reloadAllTimelines()
         }
     }
 
@@ -85,14 +99,16 @@ final class AppModel: ObservableObject {
     }
 
     /// Cuándo toca elegir fotos nuevas, o `nil` si la renovación automática está apagada.
+    /// Cada «siguiente» adelanta una foto, así que la vuelta se completa antes.
     var nextRefresh: Date? {
         guard let lastRefresh, let every = config.refreshInterval else { return nil }
-        return lastRefresh.addingTimeInterval(every)
+        return lastRefresh.addingTimeInterval(every - TimeInterval(offset) * config.photoDuration)
     }
 
     /// Elige fotos nuevas si ya toca o si las que hay no se eligieron con los ajustes de ahora.
     func refreshIfStale() {
         guard hasAccess, config.isReady, !isBuilding else { return }
+        offset = SharedStore.state.offset   // pudo cambiar con el botón del widget
         let isDue = nextRefresh.map { $0 <= .now } ?? false
         if isDue || !poolMatchesConfig { rebuild() }
     }
@@ -208,8 +224,8 @@ final class AppModel: ObservableObject {
                 setPool(manifest)
                 if manifest.items.isEmpty {
                     lastError = config.source == .library
-                        ? "No se encontraron fotos en tu biblioteca."
-                        : "No se encontraron fotos en esos álbumes."
+                        ? String(localized: "No se encontraron fotos en tu biblioteca.")
+                        : String(localized: "No se encontraron fotos en esos álbumes.")
                 }
             } catch {
                 // Cancelada: ya hay otra selección en marcha o dejó de hacer falta.
@@ -285,7 +301,7 @@ final class AppModel: ObservableObject {
         do {
             if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch {
-            lastError = "No se pudo cambiar el inicio automático: \(error.localizedDescription)"
+            lastError = String(localized: "No se pudo cambiar el inicio automático: \(error.localizedDescription)")
         }
         launchAtLogin = SMAppService.mainApp.status == .enabled
     }
@@ -306,17 +322,18 @@ final class AppModel: ObservableObject {
     }
 
     var statusLine: String {
-        if isBuilding { return progressText.isEmpty ? "Preparando fotos…" : progressText }
+        if isBuilding { return progressText.isEmpty ? String(localized: "Preparando fotos…") : progressText }
         if !config.isReady {
-            return photoCount > 0 ? "Elige al menos un álbum. Hasta entonces siguen las fotos de antes." : "Elige al menos un álbum"
+            return photoCount > 0
+                ? String(localized: "Elige al menos un álbum. Hasta entonces siguen las fotos de antes.")
+                : String(localized: "Elige al menos un álbum")
         }
-        guard photoCount > 0 else { return "Sin fotos todavía" }
-        var text = "\(photoCount) fotos en memoria"
-        if let lastRefresh {
-            let formatter = RelativeDateTimeFormatter()
-            formatter.unitsStyle = .full
-            text += " · renovadas \(formatter.localizedString(for: lastRefresh, relativeTo: .now))"
-        }
-        return text
+        guard photoCount > 0 else { return String(localized: "Sin fotos todavía") }
+        let photos = String(localized: "\(photoCount) fotos en memoria")
+        guard let lastRefresh else { return photos }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .full
+        let when = formatter.localizedString(for: lastRefresh, relativeTo: .now)
+        return String(localized: "\(photos) · renovadas \(when)")
     }
 }

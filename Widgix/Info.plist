@@ -5,7 +5,7 @@
 	<key>AppGroupIdentifier</key>
 	<string>$(APP_GROUP_ID)</string>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>es</string>
+	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>Widgix</string>
 	<key>CFBundleExecutable</key>
@@ -14,10 +14,6 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
-	<key>CFBundleLocalizations</key>
-	<array>
-		<string>es</string>
-	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -42,10 +38,10 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Al hacer clic en una foto del widget, Widgix la abre en la app Fotos.</string>
+	<string>When you click a photo on the widget, Widgix opens it in the Photos app.</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>© 2026 Fernando Novillo Aguirre. Licencia GPL-3.0.</string>
+	<string>© 2026 Fernando Novillo Aguirre. GPL-3.0 license.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Widgix elige fotos de tu biblioteca para mostrarlas en el widget. Las fotos no salen de tu Mac.</string>
+	<string>Widgix picks photos from your library to show them on the widget. Your photos never leave your Mac.</string>
 </dict>
 </plist>

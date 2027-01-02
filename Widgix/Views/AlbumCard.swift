@@ -17,7 +17,7 @@ struct AlbumCard: View {
                     Text(album.title)
                         .font(.callout.weight(.medium))
                         .lineLimit(1)
-                    Text("\(album.count.formatted()) fotos")
+                    Text("\(album.count) fotos")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

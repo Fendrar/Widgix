@@ -6,6 +6,8 @@ name: Widgix
 options:
   deploymentTarget:
     macOS: "26.0"
+  # The strings in the code are in Spanish. Every one needs both "es" and "en" in
+  # Shared/Localizable.xcstrings: without an explicit "es", Macs in Spanish show it in English.
   developmentLanguage: es
   createIntermediateGroups: true
 
@@ -15,8 +17,8 @@ configFiles:
 
 settings:
   base:
-    MARKETING_VERSION: "1.2.1"
-    CURRENT_PROJECT_VERSION: "5"
+    MARKETING_VERSION: "1.3"
+    CURRENT_PROJECT_VERSION: "11"
     SWIFT_VERSION: "5.0"
     # Manual signing with the "Apple Development" certificate of your Apple ID.
     # This app doesn't need a provisioning profile on macOS.
@@ -24,6 +26,8 @@ settings:
     CODE_SIGN_IDENTITY: Apple Development
     ENABLE_HARDENED_RUNTIME: YES
     DEAD_CODE_STRIPPING: YES
+    # Lets Xcode add new strings from the code to Shared/Localizable.xcstrings.
+    SWIFT_EMIT_LOC_STRINGS: YES
   configs:
     Release:
       # Strip debug symbols from the shipped binaries: they hold the paths of the
@@ -52,15 +56,16 @@ targets:
         CFBundleDisplayName: Widgix
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: es
-        CFBundleLocalizations: [es]
-        NSHumanReadableCopyright: © 2026 Fernando Novillo Aguirre. Licencia GPL-3.0.
+        # Language for Macs set to one Widgix isn't translated into.
+        CFBundleDevelopmentRegion: en
+        NSHumanReadableCopyright: © 2026 Fernando Novillo Aguirre. GPL-3.0 license.
         LSApplicationCategoryType: public.app-category.photography
         # No Dock icon while there's no window open (the app switches this at runtime).
         LSUIElement: true
         AppGroupIdentifier: $(APP_GROUP_ID)
-        NSPhotoLibraryUsageDescription: Widgix elige fotos de tu biblioteca para mostrarlas en el widget. Las fotos no salen de tu Mac.
-        NSAppleEventsUsageDescription: Al hacer clic en una foto del widget, Widgix la abre en la app Fotos.
+        # These two are translated in Widgix/InfoPlist.xcstrings, like the copyright.
+        NSPhotoLibraryUsageDescription: Widgix picks photos from your library to show them on the widget. Your photos never leave your Mac.
+        NSAppleEventsUsageDescription: When you click a photo on the widget, Widgix opens it in the Photos app.
         CFBundleURLTypes:
           - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
             CFBundleURLSchemes: [widgix]
@@ -91,8 +96,7 @@ targets:
         CFBundleDisplayName: Widgix
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: es
-        CFBundleLocalizations: [es]
+        CFBundleDevelopmentRegion: en
         AppGroupIdentifier: $(APP_GROUP_ID)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
