@@ -1,6 +1,16 @@
+<div align="center">
+
+<img src="Widgix/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png" width="112" alt="Widgix icon">
+
 # Widgix
 
-A desktop photo widget for macOS that shows photos from your **whole Photos library**, or from **any set of albums you choose**, instead of just one.
+**A desktop photo widget for macOS that shows your whole Photos library, or any albums you choose, not just one.**
+
+[**Download Widgix.dmg**](https://github.com/Fendrar/Widgix/releases/latest/download/Widgix.dmg) · Free and open source · macOS 26 or later
+
+<img src="docs/images/hero.jpg" width="880" alt="The five widget sizes of Widgix side by side, each showing a different photo with its album and date">
+
+</div>
 
 Apple's own Photos widget only lets you pick a single album or "Featured Photos". If your photos are spread across twenty albums, tough luck. Widgix fixes that.
 
@@ -15,6 +25,12 @@ Apple's own Photos widget only lets you pick a single album or "Featured Photos"
 - An optional "next photo" button on the widget.
 - Runs quietly in the background, with no menu bar or Dock icon.
 - Built for macOS 26 and its Liquid Glass design.
+
+<div align="center">
+
+<img src="docs/images/smart-crop.jpg" width="720" alt="The same portrait photo in a wide widget: a plain center crop cuts off the person's head, Widgix frames their face">
+
+</div>
 
 ## Settings
 
